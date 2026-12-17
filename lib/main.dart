@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sel_printer/esc_pos_renderer.dart';
+import 'package:sel_printer/src/shell/shell_screen.dart';
+import 'package:sel_printer/src/vfd/vfd_screen_controller.dart';
 
 void main() {
   runApp(const SelPrinterApp());
@@ -15,13 +17,13 @@ class SelPrinterApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SEL Printer TCP Server',
+      title: 'SEL Device Simulator',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const TcpServerPage(),
+      home: const ShellScreen(printerPage: TcpServerPage()),
     );
   }
 }
@@ -60,6 +62,10 @@ class _TcpServerPageState extends State<TcpServerPage> {
   }
 
   void _addPrinter(int port) {
+    if (port == VfdScreenController.defaultBridgePort) {
+      _showMessage('المنفذ $port محجوز لجسر شاشة VFD، اختر منفذاً آخر.');
+      return;
+    }
     if (_printers.any((p) => p.port == port)) {
       _showMessage('المنفذ $port موجود بالفعل.');
       return;
